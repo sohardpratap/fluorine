@@ -4,9 +4,10 @@ import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
-import { AlertCircle, ArrowUp, Eraser, FileText, Loader2, Paperclip, Square, Upload, X } from "lucide-react";
+import { CircleHelp, AlertCircle, ArrowUp, Eraser, FileText, Loader2, Paperclip, Square, Upload, X } from "lucide-react";
 import { AppShell } from "@/components/app/AppShell";
 import { MessageItem } from "@/components/app/MessageItem";
+import { HelpPanel } from "@/components/app/HelpPanel";
 import { apiConfigQuery, conversationQuery } from "@/lib/queries";
 import { uploadDocument, removeDocument } from "@/lib/documents.functions";
 import { clearConversation } from "@/lib/chat.functions";
@@ -48,6 +49,7 @@ function ChatPage() {
   const [error, setError] = useState<{ message: string; code?: string } | null>(null);
   const [uploading, setUploading] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -176,6 +178,12 @@ function ChatPage() {
               <FileText className="size-3" /> {docs.length} {docs.length === 1 ? "document" : "documents"}
             </span>
           )}
+          <button
+            onClick={() => setHelpOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
+          >
+            <CircleHelp className="size-3.5" /> Help
+          </button>
           {c && messages.length > 0 && (
             <button
               onClick={() => clearMut.mutate(c)}
@@ -225,6 +233,7 @@ function ChatPage() {
                 uploading={uploading}
                 onPick={() => fileRef.current?.click()}
                 onSuggest={(q) => { setInput(q); textRef.current?.focus(); }}
+                onHelp={() => setHelpOpen(true)}
               />
             ) : (
               <div className="space-y-7">
@@ -330,11 +339,12 @@ function ChatPage() {
           </div>
         </div>
       </div>
+      <HelpPanel open={helpOpen} onOpenChange={setHelpOpen} />
     </AppShell>
   );
 }
 
-function EmptyState({ hasDocs, uploading, onPick, onSuggest }: { hasDocs: boolean; uploading: string | null; onPick: () => void; onSuggest: (q: string) => void }) {
+function EmptyState({ hasDocs, uploading, onPick, onSuggest, onHelp }: { hasDocs: boolean; uploading: string | null; onPick: () => void; onSuggest: (q: string) => void; onHelp: () => void }) {
   const suggestions = ["Summarize this document in five bullet points", "What are the key dates or deadlines?", "List any action items mentioned", "What questions does this leave unanswered?"];
   if (hasDocs) {
     return (
@@ -365,6 +375,9 @@ function EmptyState({ hasDocs, uploading, onPick, onSuggest }: { hasDocs: boolea
         {uploading ? <Loader2 className="size-5 animate-spin text-muted-foreground" /> : <Upload className="size-5 text-muted-foreground" />}
         <span className="text-sm font-medium">{uploading ? `Reading ${uploading}…` : "Drop a file here or click to browse"}</span>
         <span className="font-mono text-[11px] text-muted-foreground">PDF · DOCX · TXT — max {MAX_WORDS.toLocaleString()} words</span>
+      </button>
+      <button onClick={onHelp} className="mt-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+        <CircleHelp className="size-4" /> New here? Ask how documents and models work
       </button>
     </div>
   );
