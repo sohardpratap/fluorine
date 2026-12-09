@@ -206,7 +206,7 @@ function ChatPage() {
               <div className="mb-5 flex items-start gap-3 rounded-lg border border-warning/40 bg-warning/10 px-4 py-3 text-sm">
                 <AlertCircle className="mt-0.5 size-4 shrink-0 text-warning-foreground" />
                 <p className="flex-1">
-                  Add your OpenAI API key to start asking questions.{" "}
+                  Add your API key to start asking questions.{" "}
                   <Link to="/settings" className="font-medium underline underline-offset-2">Open settings</Link>
                 </p>
               </div>

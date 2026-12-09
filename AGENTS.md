@@ -34,4 +34,6 @@ use the editor.
 - App tables have RLS on with no policies; all access goes through server functions/routes using supabaseAdmin. Why: no auth, so nothing is safe to expose to the browser client.
 - Users' OpenAI keys are AES-GCM encrypted with the APP_ENCRYPTION_KEY secret and never returned to the client (only a hint). Why: user requirement to bring their own key securely.
 - Document parsing runs on the server (unpdf for PDF, fflate XML read for DOCX) so the word limit is enforced there; shared rules live in `src/lib/limits.ts`.
+- Providers live in `src/lib/providers.ts`; all are called through their OpenAI-compatible endpoints, and model lists come live from each provider (free = zero price or a free tag).
+- Theme is a `dark` class on <html>, set before paint by an inline script; choice kept in localStorage.
 - Chat streams through the `/api/chat` server route as plain text; the route persists both messages.

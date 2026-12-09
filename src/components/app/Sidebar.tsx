@@ -9,6 +9,7 @@ import { removeDocument } from "@/lib/documents.functions";
 import { MAX_WORDS } from "@/lib/limits";
 import { LogoMark } from "./Logo";
 import { cn } from "@/lib/utils";
+import { ThemeToggle } from "./ThemeToggle";
 
 export function Sidebar({ activeId, onNavigate }: { activeId?: string; onNavigate?: () => void }) {
   const qc = useQueryClient();
@@ -105,11 +106,11 @@ export function Sidebar({ activeId, onNavigate }: { activeId?: string; onNavigat
         )}
       </section>
 
-      <div className="border-t border-sidebar-border p-2">
+      <div className="flex items-center gap-1 border-t border-sidebar-border p-2">
         <Link
           to="/settings"
           onClick={onNavigate}
-          className="flex items-center gap-2 rounded-md px-2 py-2 text-sm hover:bg-sidebar-accent"
+          className="flex flex-1 items-center gap-2 rounded-md px-2 py-2 text-sm hover:bg-sidebar-accent"
           activeProps={{ className: "bg-sidebar-accent font-medium" }}
         >
           <Settings className="size-4" />
@@ -117,6 +118,7 @@ export function Sidebar({ activeId, onNavigate }: { activeId?: string; onNavigat
           <span className={cn("size-1.5 rounded-full", config.data?.configured && config.data.lastTestOk !== false ? "bg-success" : "bg-warning")} aria-hidden="true" />
           <span className="sr-only">{config.data?.configured ? "API key configured" : "API key missing"}</span>
         </Link>
+        <ThemeToggle />
       </div>
     </div>
   );

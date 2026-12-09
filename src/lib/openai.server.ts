@@ -1,5 +1,35 @@
 // OpenAI integration using the user's own key. Never log the key.
-const BASE = "https://api.openai.com/v1";
+import { getProvider, isFreeModel, type ModelOption } from "./providers";
+
+function headers(provider: string, apiKey: string): Record<string, string> {
+  const h: Record<string, string> = { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" };
+  if (provider === "anthropic") { h["x-api-key"] = apiKey; h["anthropic-version"] = "2023-06-01"; }
+  return h;
+}
+
+export async function listModels(provider: string, apiKey: string | null): Promise<{ models: ModelOption[]; error?: string }> {
+  const p = getProvider(provider);
+  if (!apiKey && provider !== "openrouter") return { models: [] };
+  try {
+    const res = await fetch(`${p.baseUrl}/models`, apiKey ? { headers: headers(provider, apiKey) } : {});
+    if (!res.ok) return { models: [], error: (await describeError(res)).message };
+    const body = (await res.json()) as unknown;
+    const list = (Array.isArray(body) ? body : ((body as { data?: unknown[]; models?: unknown[] }).data ?? (body as { models?: unknown[] }).models ?? [])) as {
+      id?: string; name?: string; display_name?: string; type?: string; pricing?: Record<string, unknown>;
+    }[];
+    const models = list
+      .filter((m) => typeof m.id === "string" && (!m.type || m.type === "chat" || m.type === "model"))
+      .map((m) => {
+        const id = m.id!.replace(/^models\//, "");
+        return { id, name: m.name ?? m.display_name ?? id, free: isFreeModel(id, m.pricing) };
+      })
+      .filter((m) => !/(embed|whisper|tts|dall-e|moderation|image|audio|transcribe|realtime|search|lyria|veo|imagen|music)/i.test(m.id))
+      .sort((a, b) => Number(b.free) - Number(a.free) || a.name.localeCompare(b.name));
+    return { models };
+  } catch {
+    return { models: [], error: "Couldn't reach the provider to list models." };
+  }
+}
 
 export type ProviderError = { status: number; message: string };
 
@@ -11,34 +41,34 @@ export async function describeError(res: Response): Promise<ProviderError> {
   } catch { /* ignore */ }
   if (res.status === 401) return { status: 401, message: "Your API key was rejected. Check it in Settings." };
   if (res.status === 429 && code === "insufficient_quota")
-    return { status: 402, message: "Your OpenAI account has no remaining credits. Add billing on OpenAI and try again." };
-  if (res.status === 429) return { status: 429, message: "OpenAI is rate-limiting this key. Wait a moment and try again." };
+    return { status: 402, message: "Your provider account has no remaining credits. Add billing with the provider and try again." };
+  if (res.status === 429) return { status: 429, message: "The provider is rate-limiting this key. Wait a moment and try again." };
   if (res.status === 404 || code === "model_not_found")
     return { status: 404, message: "This key doesn't have access to the selected model. Pick another in Settings." };
   if (res.status === 403) return { status: 403, message: "This key isn't allowed to use that model or region." };
-  return { status: 502, message: "OpenAI returned an error. Try again shortly." };
+  return { status: 502, message: "The AI provider returned an error. Try again shortly." };
 }
 
-export async function testKey(apiKey: string, model: string): Promise<{ ok: true } | { ok: false; message: string }> {
+export async function testKey(provider: string, apiKey: string, model: string): Promise<{ ok: true } | { ok: false; message: string }> {
   try {
-    const res = await fetch(`${BASE}/chat/completions`, {
+    const res = await fetch(`${getProvider(provider).baseUrl}/chat/completions`, {
       method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      headers: headers(provider, apiKey),
       body: JSON.stringify({ model, messages: [{ role: "user", content: "ping" }], max_tokens: 1 }),
     });
     if (res.ok) return { ok: true };
     return { ok: false, message: (await describeError(res)).message };
   } catch {
-    return { ok: false, message: "Couldn't reach OpenAI. Check your connection and try again." };
+    return { ok: false, message: "Couldn't reach the AI provider. Check your connection and try again." };
   }
 }
 
 export type LlmMessage = { role: "system" | "user" | "assistant"; content: string };
 
-export async function openChatStream(apiKey: string, model: string, messages: LlmMessage[]) {
-  return fetch(`${BASE}/chat/completions`, {
+export async function openChatStream(provider: string, apiKey: string, model: string, messages: LlmMessage[]) {
+  return fetch(`${getProvider(provider).baseUrl}/chat/completions`, {
     method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+    headers: headers(provider, apiKey),
     body: JSON.stringify({ model, messages, stream: true, temperature: 0.2 }),
   });
 }

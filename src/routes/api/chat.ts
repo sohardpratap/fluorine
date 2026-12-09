@@ -27,7 +27,7 @@ export const Route = createFileRoute("/api/chat")({
         const sid = getSessionId();
         let creds;
         try { creds = await loadApiKey(sid); } catch { creds = null; }
-        if (!creds) return json(412, "Add your OpenAI API key in Settings to start chatting.", { code: "no_key" });
+        if (!creds) return json(412, "Add your API key in Settings to start chatting.", { code: "no_key" });
 
         let conversationId = parsed.data.conversationId;
         let conv = conversationId ? await assertConversation(sid, conversationId) : null;
@@ -60,12 +60,12 @@ export const Route = createFileRoute("/api/chat")({
 
         let upstream: Response;
         try {
-          upstream = await openChatStream(creds.apiKey, creds.model, [
+          upstream = await openChatStream(creds.provider, creds.apiKey, creds.model, [
             { role: "system", content: buildSystemPrompt(docs ?? []) },
             ...msgs,
           ]);
         } catch {
-          return json(503, "Couldn't reach OpenAI. Check your connection and try again.", { conversationId: cid });
+          return json(503, "Couldn't reach the AI provider. Check your connection and try again.", { conversationId: cid });
         }
         if (!upstream.ok || !upstream.body) {
           const err = await describeError(upstream);
