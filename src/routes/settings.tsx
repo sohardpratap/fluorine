@@ -34,7 +34,7 @@ export const Route = createFileRoute("/settings")({
 
 function SettingsPage() {
   const qc = useQueryClient();
-  const config = useQuery(apiConfigQuery());
+  const config = useQuery({ ...apiConfigQuery(), refetchOnWindowFocus: false });
   const save = useServerFn(saveApiConfig);
   const test = useServerFn(testApiConnection);
   const clear = useServerFn(clearApiConfig);
@@ -108,7 +108,9 @@ function SettingsPage() {
               <div className="grid gap-2 p-4 sm:grid-cols-[160px_1fr] sm:items-center">
                 <Label>Provider</Label>
                 <Select value={provider} onValueChange={(v) => {
-                  initRef.current = true; const np = getProvider(v); setProvider(np.id); setModel(np.defaultModels[0] ?? ""); setResult(null); setApiKey("");
+                  // Radix can fire a spurious change ("" or the same value) on re-render; ignore it so a pasted key isn't wiped.
+                  if (!v || v === provider) return;
+                  initRef.current = true; const np = getProvider(v); setProvider(np.id); setModel(np.defaultModels[0] ?? ""); setResult(null);
                 }}>
                   <SelectTrigger aria-label="Provider"><SelectValue /></SelectTrigger>
                   <SelectContent>
