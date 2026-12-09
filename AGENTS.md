@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Identity is an anonymous httpOnly cookie (`src/lib/session.server.ts`); every server query filters by session_id. Replace `getSessionId` with the auth user id when accounts arrive.
+- App tables have RLS on with no policies; all access goes through server functions/routes using supabaseAdmin. Why: no auth, so nothing is safe to expose to the browser client.
+- Users' OpenAI keys are AES-GCM encrypted with the APP_ENCRYPTION_KEY secret and never returned to the client (only a hint). Why: user requirement to bring their own key securely.
+- Document parsing runs on the server (unpdf for PDF, fflate XML read for DOCX) so the word limit is enforced there; shared rules live in `src/lib/limits.ts`.
+- Chat streams through the `/api/chat` server route as plain text; the route persists both messages.
