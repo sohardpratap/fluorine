@@ -18,7 +18,7 @@ export const Route = createFileRoute("/api/help")({
         try {
           stream = await streamResponse({
             model: "openai/gpt-6-astra",
-            instructions: helperInstructions("Paperwise Chat"),
+            instructions: helperInstructions("Fluorine"),
             input: parsed.data.messages.map((m) => ({ role: m.role, content: m.content })),
           });
         } catch (e) {

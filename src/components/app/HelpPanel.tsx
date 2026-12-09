@@ -46,7 +46,7 @@ export function HelpPanel({ open, onOpenChange }: { open: boolean; onOpenChange:
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="flex w-full flex-col gap-0 p-0 sm:max-w-md">
         <div className="border-b border-border px-5 py-4">
-          <SheetTitle className="flex items-center gap-2 text-base"><CircleHelp className="size-4 text-primary" /> Paperwise Chat help</SheetTitle>
+          <SheetTitle className="flex items-center gap-2 text-base"><CircleHelp className="size-4 text-primary" /> Fluorine help</SheetTitle>
           <SheetDescription className="mt-0.5 text-xs">Ask how documents, models and settings work.</SheetDescription>
         </div>
         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5">
@@ -69,7 +69,7 @@ export function HelpPanel({ open, onOpenChange }: { open: boolean; onOpenChange:
           <div ref={endRef} />
         </div>
         <form onSubmit={(e) => { e.preventDefault(); void ask(input); }} className="flex items-center gap-2 border-t border-border p-3">
-          <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask about Paperwise Chat…" aria-label="Ask the helper"
+          <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask about Fluorine…" aria-label="Ask the helper"
             className="h-10 min-w-0 flex-1 rounded-lg border border-input bg-card px-3 text-sm outline-hidden focus:border-ring" />
           <button type="submit" disabled={!input.trim() || busy} aria-label="Send question" className="flex size-10 items-center justify-center rounded-lg bg-primary text-primary-foreground disabled:opacity-30">
             <ArrowUp className="size-4" />

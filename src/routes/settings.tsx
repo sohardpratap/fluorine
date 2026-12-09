@@ -21,10 +21,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 export const Route = createFileRoute("/settings")({
   head: () => ({
     meta: [
-      { title: "Settings — Margin" },
-      { name: "description", content: "Configure your AI provider, API key and model for Margin." },
-      { property: "og:title", content: "Settings — Margin" },
-      { property: "og:description", content: "Configure your AI provider, API key and model for Margin." },
+      { title: "Settings — Fluorine" },
+      { name: "description", content: "Configure your AI provider, API key and model for Fluorine." },
+      { property: "og:title", content: "Settings — Fluorine" },
+      { property: "og:description", content: "Configure your AI provider, API key and model for Fluorine." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

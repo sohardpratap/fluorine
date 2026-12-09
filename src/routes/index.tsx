@@ -20,9 +20,9 @@ export const Route = createFileRoute("/")({
   validateSearch: z.object({ c: z.string().optional() }),
   head: () => ({
     meta: [
-      { title: "Margin — Chat with your documents" },
+      { title: "Fluorine — Chat with your documents" },
       { name: "description", content: "Upload a PDF, DOCX or TXT file and ask questions grounded in its contents." },
-      { property: "og:title", content: "Margin — Chat with your documents" },
+      { property: "og:title", content: "Fluorine — Chat with your documents" },
       { property: "og:description", content: "Upload a PDF, DOCX or TXT file and ask questions grounded in its contents." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -365,7 +365,7 @@ function EmptyState({ hasDocs, uploading, onPick, onSuggest, onHelp }: { hasDocs
     <div className="pt-10 md:pt-16">
       <h2 className="text-lg font-semibold tracking-tight">Ask questions about a document.</h2>
       <p className="mt-1 max-w-md text-sm text-muted-foreground">
-        Attach a PDF, Word or text file up to {MAX_WORDS.toLocaleString()} words. Answers come from what's in the file, and Margin will tell you when something isn't there.
+        Attach a PDF, Word or text file up to {MAX_WORDS.toLocaleString()} words. Answers come from what's in the file, and Fluorine will tell you when something isn't there.
       </p>
       <button
         onClick={onPick}

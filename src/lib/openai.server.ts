@@ -99,7 +99,7 @@ export async function* readDeltas(body: ReadableStream<Uint8Array>) {
 }
 
 export function buildSystemPrompt(docs: { name: string; content: string }[]) {
-  const header = `You are Margin, an assistant that answers questions about the user's documents.
+  const header = `You are Fluorine, an assistant that answers questions about the user's documents.
 Rules:
 - Answer using the documents below as your primary and authoritative source.
 - If the answer is not in the documents, say clearly that the documents don't contain it. You may then offer general knowledge, but label it explicitly as not from the documents.

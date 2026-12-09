@@ -40,7 +40,7 @@ export function Sidebar({ activeId, onNavigate }: { activeId?: string; onNavigat
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
       <div className="flex items-center gap-2.5 px-4 pt-4 pb-3">
         <LogoMark />
-        <span className="text-[15px] font-semibold tracking-tight">Margin</span>
+        <span className="text-[15px] font-semibold tracking-tight">Fluorine</span>
       </div>
       <div className="px-3">
         <Link
