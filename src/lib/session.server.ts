@@ -10,7 +10,10 @@ export function getSessionId(): string {
   setCookie(COOKIE, sid, {
     httpOnly: true,
     secure: true,
-    sameSite: "lax",
+    // The editor preview runs in a cross-site iframe: Lax cookies aren't sent there, so every
+    // request got a fresh session. None + Partitioned keeps one session inside the iframe too.
+    sameSite: "none",
+    partitioned: true,
     path: "/",
     maxAge: 60 * 60 * 24 * 365,
   });
